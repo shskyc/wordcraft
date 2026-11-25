@@ -90,9 +90,16 @@ impl WordApp {
             backstage_page,
             nav_collapsed,
         } = window_ui::WindowUi::new(session.document_id());
+        // Tests are written against the English interface (as upstream's CI machines are), so a test
+        // build pins it here: tests that need another language set it through `ui.language`. The
+        // shipped default stays [`Prefs::default`] (Simplified Chinese in this build).
+        #[cfg(test)]
+        let default_language = "en".to_string();
+        #[cfg(not(test))]
+        let default_language = super::prefs::Prefs::default().language;
         WordApp {
             session,
-            ui: super::prefs::Prefs { tab, backstage, backstage_page, nav_collapsed, ..super::prefs::Prefs::default() },
+            ui: super::prefs::Prefs { tab, backstage, backstage_page, nav_collapsed, language: default_language, ..super::prefs::Prefs::default() },
             services,
             host: std::sync::Arc::new(craft::host::Host::builder(super::APP).i18n(i18n::catalogs()).lang(craft::i18n::Lang::EN).build()),
             settings: None,

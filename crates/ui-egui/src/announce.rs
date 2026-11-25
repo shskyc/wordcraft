@@ -347,17 +347,13 @@ mod tests {
         assert_eq!(said(&mut a, "format.bold").as_deref(), Some("Bold-FX Off-FX"));
         assert_eq!(said(&mut a, "para.alignCenter").as_deref(), Some("Center-FX On-FX"));
         assert_eq!(said(&mut a, "format.growFont").as_deref(), Some("Font-FX 14 pt-FX"));
-        // The catalogs' own words: craft-i18n's `common.tsv` and `wordcraft.tsv` rows.
         if crate::i18n::catalogs_embedded() {
-            for (code, bold, center, font) in
-                [("tr", "Kalın Açık", "Ortala Açık", "Yazı Tipi 14 pt"), ("zh-hans", "加粗 开", "居中 开", "字体 14 磅")]
-            {
-                let mut a = app();
-                crate::i18n::apply_language(crate::i18n::Lang::from_code(code).expect("an interface language"));
-                assert_eq!(said(&mut a, "format.bold").as_deref(), Some(bold), "{code}");
-                assert_eq!(said(&mut a, "para.alignCenter").as_deref(), Some(center), "{code}");
-                assert_eq!(said(&mut a, "format.growFont").as_deref(), Some(font), "{code}");
-            }
+            // The catalogs' own words: craft-i18n's `common.tsv` and `wordcraft.tsv` rows.
+            let mut a = app();
+            crate::i18n::apply_language(crate::i18n::Lang::from_code("zh-hans").expect("an interface language"));
+            assert_eq!(said(&mut a, "format.bold").as_deref(), Some("加粗 开"));
+            assert_eq!(said(&mut a, "para.alignCenter").as_deref(), Some("居中 开"));
+            assert_eq!(said(&mut a, "format.growFont").as_deref(), Some("字体 14 磅"));
         }
         crate::i18n::apply_language(crate::i18n::Lang::EN);
     }
