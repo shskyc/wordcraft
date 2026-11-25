@@ -170,14 +170,14 @@ debug = 0
 # The framework's patches, which Cargo does not carry over to dependents: its vendored crates from craft-libs,
 # and the egui and winit forks it builds with.
 [patch.crates-io]
-krilla = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
-hayro = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
-hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
-hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
-hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
-hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
-linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "b436ae992591173ce53fdb1314421ba2d8897e49" }
+krilla = { path = "D:/gitclone/craft-libs-local/vendor/krilla" }
+hayro = { path = "D:/gitclone/craft-libs-local/vendor/hayro" }
+hayro-interpret = { path = "D:/gitclone/craft-libs-local/vendor/hayro-interpret" }
+hayro-syntax = { path = "D:/gitclone/craft-libs-local/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "D:/gitclone/craft-libs-local/vendor/hayro-jbig2" }
+hayro-cmap = { path = "D:/gitclone/craft-libs-local/vendor/hayro-cmap" }
+hayro-postscript = { path = "D:/gitclone/craft-libs-local/vendor/hayro-postscript" }
+linesweeper = { path = "D:/gitclone/craft-libs-local/vendor/linesweeper" }
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "f5025284445ea19c35f746d96fc0b75468b3f560" }
 emath = { git = "https://github.com/storytold/egui.git", rev = "f5025284445ea19c35f746d96fc0b75468b3f560" }
 epaint = { git = "https://github.com/storytold/egui.git", rev = "f5025284445ea19c35f746d96fc0b75468b3f560" }
@@ -194,3 +194,36 @@ egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "f5025284
 egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "f5025284445ea19c35f746d96fc0b75468b3f560" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
 
+# ---- LOCAL CRAFT-LIBS PATCH (self-use; remove to go back to the pinned git rev) ----
+[patch."https://github.com/storytold/craft-libs"]
+craft = { path = "D:/gitclone/craft-libs-local/crates/craft" }
+craft-proof = { path = "D:/gitclone/craft-libs-local/crates/proof" }
+craft-codepage = { path = "D:/gitclone/craft-libs-local/crates/codepage" }
+craft-doc-binary = { path = "D:/gitclone/craft-libs-local/crates/doc-binary" }
+craft-docx = { path = "D:/gitclone/craft-libs-local/crates/docx" }
+craft-flow = { path = "D:/gitclone/craft-libs-local/crates/flow" }
+craft-font-catalog = { path = "D:/gitclone/craft-libs-local/crates/font-catalog" }
+craft-font-store = { path = "D:/gitclone/craft-libs-local/crates/font-store" }
+craft-fonts-build = { path = "D:/gitclone/craft-libs-local/crates/fonts-build" }
+craft-html = { path = "D:/gitclone/craft-libs-local/crates/html" }
+craft-image-codecs = { path = "D:/gitclone/craft-libs-local/crates/image-codecs" }
+craft-keymap = { path = "D:/gitclone/craft-libs-local/crates/keymap" }
+craft-latex = { path = "D:/gitclone/craft-libs-local/crates/latex" }
+craft-markdown = { path = "D:/gitclone/craft-libs-local/crates/markdown" }
+craft-math = { path = "D:/gitclone/craft-libs-local/crates/math" }
+craft-mcp-server = { path = "D:/gitclone/craft-libs-local/crates/mcp-server" }
+craft-metafile = { path = "D:/gitclone/craft-libs-local/crates/metafile" }
+craft-mime = { path = "D:/gitclone/craft-libs-local/crates/mime" }
+craft-odf = { path = "D:/gitclone/craft-libs-local/crates/odf" }
+craft-ods = { path = "D:/gitclone/craft-libs-local/crates/ods" }
+craft-pdf = { path = "D:/gitclone/craft-libs-local/crates/pdf" }
+craft-rtf = { path = "D:/gitclone/craft-libs-local/crates/rtf" }
+craft-sheet = { path = "D:/gitclone/craft-libs-local/crates/sheet" }
+craft-ssip = { path = "D:/gitclone/craft-libs-local/crates/ssip" }
+craft-tiff = { path = "D:/gitclone/craft-libs-local/crates/tiff" }
+craft-ui-test-kit = { path = "D:/gitclone/craft-libs-local/crates/ui-test-kit" }
+craft-wordmodel = { path = "D:/gitclone/craft-libs-local/crates/wordmodel" }
+craft-xls = { path = "D:/gitclone/craft-libs-local/crates/xls" }
+craft-xlsx = { path = "D:/gitclone/craft-libs-local/crates/xlsx" }
+craft-xml = { path = "D:/gitclone/craft-libs-local/crates/xml" }
+craft-zip = { path = "D:/gitclone/craft-libs-local/crates/zip" }
