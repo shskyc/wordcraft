@@ -58,6 +58,10 @@ fn embed_fonts(catalogs: Vec<std::path::PathBuf>) {
 /// The catalog this app reads in each locale: `locales/<locale>/wordcraft.tsv`.
 const APP_CATALOG: &str = "wordcraft.tsv";
 
+/// The locales this build embeds: the interface languages WordCraft offers. The craft-i18n
+/// checkout carries more; their catalogs stay on disk, unembedded.
+const EMBEDDED_LOCALES: [&str; 2] = ["en", "zh-hans"];
+
 /// `CRAFT_I18N` from `CRAFT_I18N_DIR`: the `Embedded` list the craft-i18n crate reads, and the
 /// catalog files it names (`wordcraft.tsv` and `common.tsv`).
 fn craft_i18n() -> (String, Vec<std::path::PathBuf>) {
@@ -81,6 +85,9 @@ fn craft_i18n() -> (String, Vec<std::path::PathBuf>) {
             Vec::new()
         }
     };
+    // This build offers English and Simplified Chinese only: leave the checkout's other catalogs
+    // out, so their strings are neither shipped nor drawn.
+    let entries: Vec<_> = entries.into_iter().filter(|(code, _, _)| EMBEDDED_LOCALES.contains(&code.as_str())).collect();
     let mut o = String::from("/// (locale, shared catalog, WordCraft's catalog), one entry per locale; `\"\"` for a missing file.\n");
     o.push_str("pub static CRAFT_I18N: &craft::i18n::Embedded = &[\n");
     let mut catalogs = Vec::new();

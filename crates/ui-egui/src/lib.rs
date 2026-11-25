@@ -49,7 +49,6 @@ pub mod icons;
 pub mod ink;
 pub mod keys;
 pub mod keytips;
-pub(crate) mod language_packs;
 mod local_time;
 pub mod md_source;
 pub mod mini_toolbar;
@@ -446,8 +445,6 @@ pub struct WordApp {
     pub(crate) font_notice_seen: Vec<u64>,
     /// Whether that box comes up by itself ([`WordApp::tell_about_font_downloads`]).
     pub(crate) font_notices: bool,
-    /// Language pack installs, the missing-pack bar ([`language_packs`]).
-    pub(crate) packs_rt: language_packs::Runtime,
     /// The control channel's requests and replies, once a host started it.
     pub(crate) control: Option<craft::automation::control::ControlChannel>,
     /// The last screenshot token handed out; tokens start at 1.

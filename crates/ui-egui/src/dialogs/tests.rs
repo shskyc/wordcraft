@@ -1679,7 +1679,7 @@ fn every_dialog_name_opens_its_dialog_or_none() {
         let expect = match name {
             "goto" => "find",
             // The framework's About dialog keys itself `help.about` whichever tab it opens on.
-            "about" | "contributors" | "models" | "languageData" => "help.about",
+            "about" | "contributors" | "models" => "help.about",
             "pageBorders" | "shading" => "borders",
             // Type a New List is the Recipient List dialog started on an empty list.
             "newRecipientList" => "recipientList",

@@ -156,7 +156,6 @@ impl WordApp {
             updates_rt: _,
             font_notice_seen: _,
             font_notices: _,
-            packs_rt: _,
             // The control channel's screenshots and input go to the active window, whichever it is.
             control: _,
             capture_token: _,

@@ -7,7 +7,6 @@ use craft::ui::runtime::env::ShellRegions;
 use craft::ui::shell::{AppShell, ScreenModeSet, Slot, SlotSize};
 
 use crate::i18n;
-use crate::language_packs;
 
 /// How long the status bar shows a message, in milliseconds.
 pub(crate) const STATUS_MS: f64 = 6000.0;
@@ -103,9 +102,6 @@ impl WordApp {
                     *ribbon_out.borrow_mut() = Some(ribbon::show(app, ui));
                 }
             })
-            // As tall as the bar: a failure's line under the message puts Install below the first line, and a slot of
-            // the default size (one options bar high) clips it, so a press on it reached nothing.
-            .top(Slot::new("languagePack").size(SlotSize::Content).visible(language_packs::bar_offer(self)), language_packs::pack_bar)
             .status(true, chrome::status_bar::show)
             .body(|ui, _cx, app: &mut WordApp| {
                 if !app.has_document() || stale(app) {

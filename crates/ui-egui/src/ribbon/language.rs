@@ -27,98 +27,18 @@ pub(crate) const PROOFING_LANGUAGES: [(&str, &str); 16] = [
     ("es-UY", "Spanish (Uruguay)"),
 ];
 
-/// Every language WordCraft has an English name for, by tag: the Language menu's short list, the
-/// Language dialog's built-in list, then the Language pack languages neither has (Bulgarian…).
-fn known() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
-    PROOFING_LANGUAGES.iter().chain(crate::dialogs_layout::LANGUAGES.iter()).chain(crate::language_packs::MORE_LANGUAGES.iter())
-}
-
-/// The language tag a document stores for text in a Language pack's language: the tag WordCraft
-/// already names for it (`nl` → `nl-NL`, `sr-latn` → `sr-Latn-RS`, `bg` → `bg-BG`), else the
-/// locale in BCP 47 case (`de-at` → `de-AT`). [`wordcraft_engine::packs::pack_for_tag`] finds the
-/// same pack again from it, so text marked in a pack's language is proofed by that pack.
-pub(crate) fn tag_for_pack(locale: &str) -> String {
-    let wanted = locale.replace('_', "-");
-    let exact = known().find(|(t, _)| t.eq_ignore_ascii_case(&wanted));
-    // A variant WordCraft names with its region (`ca-valencia` is `ca-ES-valencia`).
-    let regioned = || known().find(|(t, _)| t.contains('-') && wordcraft_engine::packs::without_region(t).eq_ignore_ascii_case(&wanted));
-    if let Some((t, _)) = exact.or_else(|| named_starting(&wanted)).or_else(regioned) {
-        return (*t).to_string();
-    }
-    let parts: Vec<String> = locale
-        .split(['-', '_'])
-        .enumerate()
-        .map(|(i, p)| {
-            let alpha = p.chars().all(|c| c.is_ascii_alphabetic());
-            if i > 0 && wordcraft_engine::packs::is_region(p) {
-                p.to_ascii_uppercase()
-            } else if i > 0 && alpha && p.len() == 4 {
-                let lower = p.to_ascii_lowercase();
-                let mut c = lower.chars();
-                c.next().map(|f| f.to_ascii_uppercase().to_string() + c.as_str()).unwrap_or_default()
-            } else {
-                p.to_ascii_lowercase()
-            }
-        })
-        .collect();
-    parts.join("-")
-}
-
-/// The first language WordCraft names whose tag starts with `prefix` and a `-` (`bg` is
-/// `bg-BG`, `sr-Latn` is `sr-Latn-RS`).
-fn named_starting(prefix: &str) -> Option<&'static (&'static str, &'static str)> {
-    known().find(|(t, _)| {
-        t.len() > prefix.len()
-            && t.get(..prefix.len()).is_some_and(|p| p.eq_ignore_ascii_case(prefix))
-            && t.as_bytes().get(prefix.len()) == Some(&b'-')
-    })
-}
-
-/// A pack language's name for the lists, in English: the name WordCraft has for its tag, else the
-/// pack's own name (as shown, without format characters), else the tag.
-fn pack_language_name(tag: &str, endonym: &str) -> String {
-    let named = language_name(Some(tag));
-    if !named.eq_ignore_ascii_case(tag) || endonym.trim().is_empty() {
-        return named;
-    }
-    crate::language_packs::shown(endonym, 40)
-}
-
-/// The installed and available Language packs, as (document tag, pack's own name), installed first.
-fn pack_languages(available: bool) -> Vec<(String, String)> {
-    let installed = wordcraft_engine::packs::installed().into_iter().map(|i| (i.locale, i.name));
-    let index: Vec<(String, String)> =
-        if available { wordcraft_engine::packs::available().into_iter().map(|p| (p.locale, p.name)).collect() } else { Vec::new() };
-    installed.chain(index).map(|(locale, name)| (tag_for_pack(&locale), name)).collect()
-}
-
 /// Review › Language's and the status bar's short list, as (tag, English name): the languages
-/// WordCraft proofs itself, then each installed Language pack's language not among them, by name.
+/// WordCraft proofs itself.
 pub(crate) fn short_languages() -> Vec<(String, String)> {
-    let mut out: Vec<(String, String)> = PROOFING_LANGUAGES.iter().map(|(t, n)| ((*t).to_string(), (*n).to_string())).collect();
-    let mut more: Vec<(String, String)> = Vec::new();
-    for (tag, endonym) in pack_languages(false) {
-        if !out.iter().chain(&more).any(|(t, _)| t.eq_ignore_ascii_case(&tag)) {
-            let name = pack_language_name(&tag, &endonym);
-            more.push((tag, name));
-        }
-    }
-    more.sort_by_cached_key(|(t, n)| sort_key(&display_of(t, n)));
-    out.extend(more);
-    out
+    PROOFING_LANGUAGES.iter().map(|(t, n)| ((*t).to_string(), (*n).to_string())).collect()
 }
 
 /// The Set Proofing Language dialog's list, as (tag, name in the interface language), sorted by
-/// name: every language WordCraft names, every installed Language pack's and every available
-/// one's, each once.
+/// name: every language WordCraft names, each once.
 pub(crate) fn all_languages() -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     let builtin = PROOFING_LANGUAGES.iter().chain(crate::dialogs_layout::LANGUAGES.iter()).map(|(t, n)| ((*t).to_string(), (*n).to_string()));
-    let packs = pack_languages(true).into_iter().map(|(tag, endonym)| {
-        let name = pack_language_name(&tag, &endonym);
-        (tag, name)
-    });
-    for (tag, name) in builtin.chain(packs) {
+    for (tag, name) in builtin {
         if !out.iter().any(|(t, _)| t.eq_ignore_ascii_case(&tag)) {
             out.push((tag.clone(), display_of(&tag, &name)));
         }
@@ -216,6 +136,52 @@ pub(super) fn display_name_with(tag: Option<&str>, translate: &dyn Fn(&str) -> S
 /// has none for).
 pub(crate) fn display_of(tag: &str, name: &str) -> String {
     if name == language_name(Some(tag)) { display_name(Some(tag)) } else { name.to_string() }
+}
+
+/// Every language WordCraft has an English name for, by tag: the Language menu's short list and
+/// the Language dialog's built-in list.
+fn known() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
+    PROOFING_LANGUAGES.iter().chain(crate::dialogs_layout::LANGUAGES.iter())
+}
+
+/// The language tag a document stores for text in `locale`: the tag WordCraft already names for it
+/// (`nl` → `nl-NL`, `sr-latn` → `sr-Latn-RS`, `bg` → `bg-BG`), else the locale in BCP 47 case
+/// (`de-at` → `de-AT`).
+fn tag_for_pack(locale: &str) -> String {
+    let wanted = locale.replace('_', "-");
+    let exact = known().find(|(t, _)| t.eq_ignore_ascii_case(&wanted));
+    // A variant WordCraft names with its region (`ca-valencia` is `ca-ES-valencia`).
+    let regioned = || known().find(|(t, _)| t.contains('-') && wordcraft_engine::packs::without_region(t).eq_ignore_ascii_case(&wanted));
+    if let Some((t, _)) = exact.or_else(|| named_starting(&wanted)).or_else(regioned) {
+        return (*t).to_string();
+    }
+    let parts: Vec<String> = locale
+        .split(['-', '_'])
+        .enumerate()
+        .map(|(i, p)| {
+            let alpha = p.chars().all(|c| c.is_ascii_alphabetic());
+            if i > 0 && wordcraft_engine::packs::is_region(p) {
+                p.to_ascii_uppercase()
+            } else if i > 0 && alpha && p.len() == 4 {
+                let lower = p.to_ascii_lowercase();
+                let mut c = lower.chars();
+                c.next().map(|f| f.to_ascii_uppercase().to_string() + c.as_str()).unwrap_or_default()
+            } else {
+                p.to_ascii_lowercase()
+            }
+        })
+        .collect();
+    parts.join("-")
+}
+
+/// The first language WordCraft names whose tag starts with `prefix` and a `-` (`bg` is
+/// `bg-BG`, `sr-Latn` is `sr-Latn-RS`).
+fn named_starting(prefix: &str) -> Option<&'static (&'static str, &'static str)> {
+    known().find(|(t, _)| {
+        t.len() > prefix.len()
+            && t.get(..prefix.len()).is_some_and(|p| p.eq_ignore_ascii_case(prefix))
+            && t.as_bytes().get(prefix.len()) == Some(&b'-')
+    })
 }
 
 fn name_parts(tag: Option<&str>) -> NameParts {

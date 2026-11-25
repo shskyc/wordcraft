@@ -112,7 +112,6 @@ impl WordApp {
             updates_rt: updates_ui::Runtime::default(),
             font_notice_seen: Vec::new(),
             font_notices: false,
-            packs_rt: Default::default(),
             control: None,
             capture_token: 0,
             native_scale: 1.0,
@@ -318,7 +317,6 @@ impl WordApp {
             self.ctx = Some(ctx.clone());
         }
         updates_ui::tick(self, ctx);
-        crate::language_packs::tick(self);
         // PDFs and prints show a page reference or a REF to a missing bookmark in the
         // interface's language, as Word prints them in its own.
         wordcraft_engine::set_bookmark_error(i18n::tr(lang, "Error! Bookmark not defined."));

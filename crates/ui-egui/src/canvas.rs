@@ -31,8 +31,6 @@ mod balloons;
 mod caret;
 mod column_ruler;
 pub(crate) mod context_menu;
-#[cfg(test)]
-pub(crate) use context_menu::issue_heading;
 mod cursor;
 mod equation_frame;
 mod geometry;

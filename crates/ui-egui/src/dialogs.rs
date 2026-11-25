@@ -51,7 +51,6 @@ fn route(app: &mut WordApp, name: &str, params: &Value, parent: Option<DialogId>
         "about" => host::open_about(app, AboutTab::About),
         "contributors" => host::open_about(app, AboutTab::Contributors),
         "models" => host::open_about(app, AboutTab::Models),
-        "languageData" => host::open_about(app, AboutTab::App(0)),
         // The Restrict Editing pane is the one name that is not a dialog.
         "restrictEditing" => {
             app.restrict.open = true;

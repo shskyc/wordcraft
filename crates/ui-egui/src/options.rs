@@ -482,7 +482,6 @@ impl PreferencesModel for OptionsModel<'_> {
                     Some(tl!("Proofing language")),
                     vec![custom("language.proofingLanguage", tl!("Proofing language")).keywords(&s.proofing_language)],
                 ),
-                GroupSpec::new(Some(tl!("Your languages")), vec![custom("language.yourLanguages", tl!("Your languages"))]),
                 GroupSpec::new(
                     Some(tl!("Dictionaries")),
                     vec![
@@ -713,11 +712,6 @@ impl PreferencesModel for OptionsModel<'_> {
             "proofing.customDictionary" => self.custom_dictionary(ui),
             "language.proofingLanguage" => {
                 Text::new(self.strings.proofing_language.clone()).role(TypeRole::Caption).shade(Shade::Faint).show(ui);
-                false
-            }
-            // PLAN: assumed `your_languages(app: &mut WordApp, ui: &mut Ui)` (chrome-w12)
-            "language.yourLanguages" => {
-                crate::language_packs::your_languages(self.app, ui);
                 false
             }
             "language.dictionaryFiles" => {
