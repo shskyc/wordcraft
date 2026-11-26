@@ -73,6 +73,7 @@ pub(super) fn lines(input: LineRender<'_, '_, '_>, out: &mut Vec<Draw>) {
         let base = top + (line.baseline - line.top);
         let bottom = top + line.height;
         let ctx = LineContext { doc, story, path, pl, para, line, li, x, top, base, bottom, opts, authors, alpha, down, auto };
+        comment_backgrounds(&ctx, out);
         character_backgrounds(&ctx, out);
         draw_label_and_hyphen(&ctx, out);
         draw_glyph_runs(&ctx, out);
@@ -424,6 +425,55 @@ fn word_spans(pl: &ParaLayout, line: &crate::para::Line, (k0, k1): (usize, usize
         apart = false;
     }
     words
+}
+
+fn comment_backgrounds(ctx: &LineContext<'_, '_, '_>, out: &mut Vec<Draw>) {
+    let Some(para) = ctx.para.filter(|_| ctx.opts.markup && ctx.opts.revisions.comments) else { return };
+    let mut open: Option<usize> = None;
+    let mut ranges = Vec::new();
+    for off in para.object_offsets() {
+        match para.object_at(off) {
+            Some(InlineObject::CommentStart { .. }) => open = open.or(Some(off)),
+            Some(InlineObject::CommentEnd { .. }) => ranges.push((open.take().unwrap_or(0), off)),
+            _ => {}
+        }
+    }
+    if let Some(start) = open {
+        ranges.push((start, para.len()));
+    }
+    // WPS marks a comment's text with a light red box and a red outline.
+    let fill = Rgb(0xF3, 0xD5, 0xD5);
+    let border = Rgb(0xCD, 0x54, 0x54);
+    for (start, end) in ranges {
+        if end <= ctx.line.start || start >= ctx.line.stop {
+            continue;
+        }
+        for (x0, x1) in ctx.pl.x_spans(ctx.li, start.max(ctx.line.start), end.min(ctx.line.stop)) {
+            if x1 > x0 {
+                let rect = Rect::new(ctx.x + x0, ctx.top, x1 - x0, ctx.line.height);
+                out.push(Draw::Fill { rect, color: fill, alpha: ctx.alpha, text_bg: false });
+                let w = 0.6;
+                for (ax, ay, bx, by) in [
+                    (rect.x, rect.y, rect.x + rect.w, rect.y),
+                    (rect.x, rect.y + rect.h, rect.x + rect.w, rect.y + rect.h),
+                    (rect.x, rect.y, rect.x, rect.y + rect.h),
+                    (rect.x + rect.w, rect.y, rect.x + rect.w, rect.y + rect.h),
+                ] {
+                    out.push(Draw::Line {
+                        x0: ax,
+                        y0: ay,
+                        x1: bx,
+                        y1: by,
+                        width: w,
+                        color: border,
+                        stroke: Stroke::Solid,
+                        alpha: ctx.alpha,
+                        text_bg: None,
+                    });
+                }
+            }
+        }
+    }
 }
 
 /// Paint highlights and shading before glyphs, grouping adjacent equal character borders.
