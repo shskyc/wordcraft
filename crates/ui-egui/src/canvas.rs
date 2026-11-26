@@ -591,11 +591,9 @@ fn mark_area(page: usize, r: &wordcraft_geom::Rect, kind: MarkKind) -> MarkArea 
     MarkArea::new(page, rect, kind)
 }
 
-/// The Find › Reading Highlight and Read Aloud marks, in page points. Text selection is not
-/// painted: the caret and the mini toolbar already show where editing happens, and a tinted fill
-/// reads as a permanent highlight rather than a transient selection.
-fn mark_areas(app: &mut WordApp, layout: &DocLayout, _selected: &[(usize, wordcraft_geom::Rect)]) -> Vec<MarkArea> {
-    let mut areas: Vec<MarkArea> = Vec::new();
+/// The selection, Find › Reading Highlight and Read Aloud marks, in page points.
+fn mark_areas(app: &mut WordApp, layout: &DocLayout, selected: &[(usize, wordcraft_geom::Rect)]) -> Vec<MarkArea> {
+    let mut areas: Vec<MarkArea> = selected.iter().map(|(page, r)| mark_area(*page, r, MarkKind::Selection)).collect();
     // Find's places are the document's, not the preview's.
     if preview_sel(app).is_none() {
         let hint = app.session.page_hint;
