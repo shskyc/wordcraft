@@ -250,13 +250,17 @@ fn focus_balloon(app: &mut WordApp, id: u32) {
     if let Some(before) = before {
         write_back(app, before);
     }
-    // Where comments can't change (a read-only document) the card is selected with no edit open: nothing is typed.
-    let editable = crate::app::command_board::command_enabled(app, "review.editComment");
-    let text = app.session.doc.comments.get(&id).filter(|_| editable).map(|c| app.session.doc.plain_text(StoryRef::Part(c.part)));
     let thread = thread_id(id);
+    // Where comments can't change (a read-only document) the card is selected with no edit open:
+    // drop any draft left over from when the document was writable, so nothing is typed in vain.
+    let editable = crate::app::command_board::command_enabled(app, "review.editComment");
+    let text = if editable { app.session.doc.comments.get(&id).map(|c| app.session.doc.plain_text(StoryRef::Part(c.part))) } else { None };
     let comments = &mut app.canvas.comments;
+    if !editable && comments.editing.as_ref().is_some_and(|(t, ..)| *t == thread) {
+        comments.editing = None;
+    }
     comments.selected = craft::behavior::Selection::single(thread);
-    if comments.editing.as_ref().is_none_or(|(t, ..)| *t != thread) {
+    if editable && comments.editing.as_ref().is_none_or(|(t, ..)| *t != thread) {
         comments.editing = text.map(|t| (thread, 0, t));
     }
 }

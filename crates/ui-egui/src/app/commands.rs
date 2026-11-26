@@ -98,6 +98,18 @@ impl WordApp {
             self.spelling_review = Some(crate::proofing_pane::SpellingForm::new(self, v.clone()));
         }
         let r = system_clipboard::explain(self, id, r);
+        // A new comment is edited in the balloon beside its anchor, not in the Comments pane:
+        // the pane hides balloons, so close it and open the new card's editor. Every trigger
+        // (pane button, context menu, ribbon, shortcut) goes through this command.
+        if id == "review.newComment"
+            && let Ok(v) = &r
+            && let Some(new_id) = v.get("id").and_then(Value::as_u64).and_then(|n| u32::try_from(n).ok())
+        {
+            if self.session.view.comments_pane {
+                let _ = self.execute("view.commentsPane", json!({"value": false}));
+            }
+            crate::canvas::select_balloon(self, new_id);
+        }
         // Check Accessibility shows its findings in the Accessibility pane, kept up to date there.
         if id == "file.accessibility" && r.is_ok() {
             self.session.view.accessibility_pane = true;

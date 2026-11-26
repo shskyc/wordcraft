@@ -1039,6 +1039,8 @@ fn selected_comment_floats_and_keeps_its_clicks() {
         }
         // The caret is in the text after the first comment: not inside its range.
         a.run("caret.docStart", json!({})).unwrap();
+        // Adding the comment selected its balloon; leave it so "selected" display follows the caret.
+        canvas::deselect_balloon(&mut a);
         for _ in 0..5 {
             frame(&mut a, Vec::new());
         }
