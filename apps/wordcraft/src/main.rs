@@ -123,7 +123,10 @@ impl eframe::App for App {
         // over any widget whose rect lands on a fractional pixel. The ribbon's tab-change slide
         // offsets its row by a fraction, so switching tabs left-to-right sprinkles those warnings
         // over the toolbar. They are a developer hint, not interface text: turn them off once.
+        // Release builds have no DebugOptions at all, and the overlay is off there by default.
+        #[cfg(debug_assertions)]
         static NO_UNALIGNED: std::sync::Once = std::sync::Once::new();
+        #[cfg(debug_assertions)]
         NO_UNALIGNED.call_once(|| ctx.all_styles_mut(|s| s.debug.show_unaligned = false));
         // Once per frame, before any pass; the files stay in `raw` for the runtime's own reading.
         let files = dropped_files(raw);
