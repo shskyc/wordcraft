@@ -875,6 +875,32 @@ fn backstage_template_cards_aspect_and_zoom() {
     assert!(card.width() < 300.0, "card zoom keeps cards narrow instead of filling row: {card:?}");
 }
 
+/// Closing File with the Back button must hand the keyboard back to the document: without the
+/// focus request the page keeps showing but typing does nothing until the person clicks it.
+#[test]
+fn back_from_file_returns_typing_to_the_document() {
+    let mut a = new_app();
+    a.ui.language = "en".into();
+    a.run("text.insert", json!({"text": "Hello"})).unwrap();
+    let mut h = harness(a, egui::vec2(1440.0, 900.0));
+    h.run_steps(4);
+    assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body), "Hello");
+
+    // The File tab opens the page; its Back button closes it.
+    h.get_by_label("File").click();
+    h.run_steps(4);
+    assert!(h.state().ui.backstage, "the File tab opens the page");
+    h.get_by_label("Back").click();
+    h.run_steps(6);
+    assert!(!h.state().ui.backstage, "Back closes File");
+    assert!(h.state().canvas.focused(&h.ctx), "Back gives the page the keyboard");
+
+    // Typing must land in the document without a click on the page first.
+    h.event(egui::Event::Text("x".into()));
+    h.run_steps(2);
+    assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).contains("Hellox"), "typing after Back reaches the page");
+}
+
 /// File › Open presents the recent list without thumbnail letterboxing (#7372).
 #[test]
 fn file_open_recent_list_has_no_thumbnail_letterboxing() {

@@ -112,7 +112,7 @@ pub(super) fn show(ui: &mut Ui, app: &mut WordApp) {
             for id in activated(out.response.events) {
                 let _ = app.run("file.new", json!({"template": id}));
                 app.ui.backstage = false;
-                app.canvas.focus_page(&ctx);
+                app.canvas.focus_pending = true;
             }
         }
         // Personal: the user templates folder's templates; a folder per category, as in Word.

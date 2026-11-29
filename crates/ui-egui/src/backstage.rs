@@ -175,7 +175,11 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
         match command {
             BackstagePageCommand::Back => {
                 let _ = app.run("ui.backstage", json!({"value": false}));
-                app.canvas.focus_page(&ctx);
+                // The canvas shown this pass is the one from before File opened; its id is replaced
+                // once the page slot shows the document again. Don't request focus for that stale id:
+                // the request would be accepted yet land on a stop that no longer exists. Just arm the
+                // retry that `canvas::show` runs once the new canvas is on screen.
+                app.canvas.focus_pending = true;
             }
             // PLAN: `print_requested(app, ctx)` is chrome-w10's new `pub(crate)` fn in print_page.rs (S-L263).
             BackstagePageCommand::Print if app.ui.backstage_page == "print" => crate::print_page::print_requested(app, &ctx),
@@ -207,7 +211,7 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
         });
     });
     if let Some(id) = choice.page.take() {
-        go_to_page(app, id, &ctx);
+        go_to_page(app, id);
     }
     if choice.about.get() {
         let _ = crate::dialogs::open(app, "about", &json!({}));
@@ -306,7 +310,7 @@ fn page_rows(ui: &mut Ui, current: &str, has_document: bool, choice: &MenuChoice
 
 /// Opens a side-menu page, as a click on it (or its keytip) does. Without a document only the
 /// pages that work without one open.
-pub(crate) fn go_to_page(app: &mut WordApp, id: &str, ctx: &egui::Context) {
+pub(crate) fn go_to_page(app: &mut WordApp, id: &str) {
     if !app.has_document() && !works_without_document(id) {
         return;
     }
@@ -321,7 +325,7 @@ pub(crate) fn go_to_page(app: &mut WordApp, id: &str, ctx: &egui::Context) {
             let r = app.run("file.save", json!({}));
             if r.is_ok_and(|v| v.get("saved").and_then(serde_json::Value::as_bool) == Some(true) || v.get("downloaded").is_some()) {
                 app.ui.backstage = false;
-                app.canvas.focus_page(ctx);
+                app.canvas.focus_pending = true;
             } else {
                 app.ui.backstage_page = "saveAs".into();
             }
