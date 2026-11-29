@@ -175,11 +175,7 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
         match command {
             BackstagePageCommand::Back => {
                 let _ = app.run("ui.backstage", json!({"value": false}));
-                // The canvas shown this pass is the one from before File opened; its id is replaced
-                // once the page slot shows the document again. Don't request focus for that stale id:
-                // the request would be accepted yet land on a stop that no longer exists. Just arm the
-                // retry that `canvas::show` runs once the new canvas is on screen.
-                app.canvas.focus_pending = true;
+                app.canvas.focus_page_after_pass();
             }
             // PLAN: `print_requested(app, ctx)` is chrome-w10's new `pub(crate)` fn in print_page.rs (S-L263).
             BackstagePageCommand::Print if app.ui.backstage_page == "print" => crate::print_page::print_requested(app, &ctx),
@@ -248,7 +244,8 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, choice: 
         .least_width(LeastWidth::SideMenu)
         .surface(SurfaceKind::Brand)
         .label(label("File"))
-        .gap(Gap::None)
+        // v0.19.1's row pitch (~42 pt against the 38 pt rows): the theme's tight gap between the page rows.
+        .gap(Gap::Tight)
         .scroll(Scroll::vertical())
         .header(move |ui, _| {
             ui.add_space(band);
@@ -294,7 +291,7 @@ fn page_rows(ui: &mut Ui, current: &str, has_document: bool, choice: &MenuChoice
         let on = has_document || works_without_document(id);
         let row = Button::new(label(name))
             .id_salt(("backstage-page", id))
-            .icon(crate::icons::id(icon))
+            .icon(crate::icons::spec(icon))
             .variant(Variant::GHOST)
             .sizing(Sizing::FillWidth)
             // Icon and name at the reading start of the full-width row, as production's menu.
@@ -325,7 +322,7 @@ pub(crate) fn go_to_page(app: &mut WordApp, id: &str) {
             let r = app.run("file.save", json!({}));
             if r.is_ok_and(|v| v.get("saved").and_then(serde_json::Value::as_bool) == Some(true) || v.get("downloaded").is_some()) {
                 app.ui.backstage = false;
-                app.canvas.focus_pending = true;
+                app.canvas.focus_page_after_pass();
             } else {
                 app.ui.backstage_page = "saveAs".into();
             }
@@ -376,10 +373,10 @@ fn matching_personal(query: &str, list: &[PersonalTemplate]) -> Vec<PersonalTemp
 
 /// Make a new document from the personal template at `path` and close File; a template that
 /// can't be read keeps File open so the gallery can say why.
-fn open_personal(app: &mut WordApp, path: &str, ctx: &egui::Context) -> Result<(), String> {
+fn open_personal(app: &mut WordApp, path: &str) -> Result<(), String> {
     app.run("file.newFromTemplate", json!({"path": path}))?;
     app.ui.backstage = false;
-    app.canvas.focus_page(ctx);
+    app.canvas.focus_page_after_pass();
     Ok(())
 }
 
